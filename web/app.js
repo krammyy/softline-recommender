@@ -7,6 +7,24 @@ const mode = document.getElementById("mode");
 const status = document.getElementById("status");
 const results = document.getElementById("results");
 const cards = document.getElementById("cards");
+const percentage = new Intl.NumberFormat("ru-RU", { style: "percent", maximumFractionDigits: 2 });
+const integer = new Intl.NumberFormat("ru-RU");
+const dateFormat = new Intl.DateTimeFormat("ru-RU");
+const modelNames = {
+  reference_popular: "Популярные товары",
+  reference_copurchase: "Совместные покупки",
+  popular: "Популярное в сегменте",
+  history: "Граф покупок",
+  hybrid: "Граф и каталог",
+};
+const cohortNames = {
+  A: "Основная группа",
+  B: "Холодный старт",
+  all: "Все клиенты",
+  one_order: "Один заказ",
+  rare_anchor: "Редкий товар",
+  covered_by_history: "С выдачей по истории",
+};
 let currentRequest;
 
 function node(tag, value, className) {
@@ -21,6 +39,63 @@ async function getJSON(path, signal) {
   const payload = await response.json();
   if (!response.ok) throw new Error(payload.error || "Запрос не выполнен.");
   return payload;
+}
+
+function renderBacktest(report) {
+  const cohort = document.getElementById("backtest-cohort");
+  const models = document.getElementById("backtest-models");
+  const start = dateFormat.format(new Date(`${report.cutoff}T00:00:00`));
+  const end = dateFormat.format(new Date(`${report.check_through}T00:00:00`));
+  document.getElementById("backtest-period").textContent = `Период проверки ${start}–${end}`;
+
+  for (const key of Object.keys(report.cohorts)) {
+    const label = key.split("/").map(part => cohortNames[part] || part).join(" · ");
+    cohort.add(new Option(label, key));
+  }
+  const renderCohort = () => {
+    const entries = Object.entries(report.cohorts[cohort.value]);
+    document.getElementById("backtest-count").textContent = `Клиентов в группе: ${integer.format(entries[0][1].customers)}`;
+    models.replaceChildren(...entries.map(([key, stats]) => {
+      const row = node("tr", "");
+      const label = node("th", modelNames[key] || key);
+      label.scope = "row";
+      row.append(label, ...[stats.precision_at_3, stats.fill_rate_at_least_one, stats.fill_rate_all_three]
+        .map(value => node("td", percentage.format(value))));
+      return row;
+    }));
+  };
+  cohort.addEventListener("change", renderCohort);
+  renderCohort();
+}
+
+function renderCatalog(report) {
+  const snapshot = report.snapshot.split(" ")[0];
+  document.getElementById("catalog-date").textContent = `Снимок каталога от ${dateFormat.format(new Date(`${snapshot}T00:00:00`))}`;
+  const labels = {
+    offers: "Позиций в каталоге",
+    available_offers: "Позиций в наличии",
+    matched: "Сопоставлено с продажами",
+    matched_available: "В наличии среди сопоставленных",
+    ambiguous: "Неоднозначные совпадения",
+    unmatched: "Товары без совпадений",
+  };
+  document.getElementById("catalog-metrics").replaceChildren(...Object.entries(labels).map(([key, label]) => {
+    const metric = node("div", "");
+    metric.append(node("dt", label), node("dd", integer.format(report.summary[key] ?? 0)));
+    return metric;
+  }));
+}
+
+async function loadReport(name, renderReport) {
+  const message = document.getElementById(`${name}-status`);
+  try {
+    renderReport(await getJSON(`/api/${name}`));
+    message.textContent = "";
+    document.getElementById(`${name}-content`).hidden = false;
+    document.getElementById(`${name}-json`).hidden = false;
+  } catch (error) {
+    message.textContent = error.message;
+  }
 }
 
 function renderReason(reason, anchors, product) {
@@ -126,3 +201,5 @@ async function initialize() {
 }
 
 initialize();
+loadReport("backtest", renderBacktest);
+loadReport("catalog", renderCatalog);

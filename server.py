@@ -17,6 +17,10 @@ ASSETS = {
     "/app.js": ("app.js", "text/javascript"),
 }
 DEMO_CUSTOMERS = {"demo-b2b": "B2B · Первый заказ", "demo-b2c": "B2C · Первый заказ"}
+REPORT_ERRORS = {
+    "/api/backtest": "Отчёт бэктеста ещё не загружен.",
+    "/api/catalog": "Сводка по каталогу ещё не загружена.",
+}
 
 
 def example_scenarios(engine: Recommender, show_examples: bool) -> list[dict]:
@@ -39,8 +43,11 @@ def example_scenarios(engine: Recommender, show_examples: bool) -> list[dict]:
     return examples
 
 
-def make_handler(engine: Recommender, show_examples: bool = False) -> type[BaseHTTPRequestHandler]:
+def make_handler(
+    engine: Recommender, show_examples: bool = False, reports: dict[str, dict] | None = None,
+) -> type[BaseHTTPRequestHandler]:
     scenarios = example_scenarios(engine, show_examples)
+    reports = {} if reports is None else reports
 
     class Handler(BaseHTTPRequestHandler):
         def send_body(self, status: int, body: bytes, mime: str) -> None:
@@ -76,6 +83,11 @@ def make_handler(engine: Recommender, show_examples: bool = False) -> type[BaseH
                     "demo": engine.dataset.demo, "scenarios": scenarios,
                     "has_catalog_links": bool(engine.catalog_edges),
                 })
+            elif request.path in REPORT_ERRORS:
+                if request.path in reports:
+                    self.send_json(200, reports[request.path])
+                else:
+                    self.send_json(404, {"error": REPORT_ERRORS[request.path]})
             elif request.path == "/api/recommendations":
                 query = parse_qs(request.query)
                 customer = query.get("customer", [""])[0].strip()
@@ -105,10 +117,24 @@ if __name__ == "__main__":
     parser.add_argument("--as-of", type=date.fromisoformat)
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--examples", action="store_true", help="Show local example customers from the real dataset.")
+    parser.add_argument("--backtest-report", type=Path, help="JSON report produced by backtest.py")
+    parser.add_argument("--catalog-report", type=Path, help="JSON report produced by catalog_feed.py")
     args = parser.parse_args()
     dataset = load_dataset(args.data)
+    reports = {}
+    try:
+        if args.backtest_report:
+            backtest = json.loads(args.backtest_report.read_text(encoding="utf-8-sig"))
+            if backtest.get("demo") != dataset.demo or not backtest.get("cohorts"):
+                raise ValueError("The backtest report must contain cohorts for the selected data mode.")
+            reports["/api/backtest"] = backtest
+        if args.catalog_report:
+            catalog = json.loads(args.catalog_report.read_text(encoding="utf-8-sig"))
+            reports["/api/catalog"] = {"snapshot": catalog["snapshot"], "summary": catalog["summary"]}
+    except (OSError, ValueError, KeyError) as error:
+        parser.error(str(error))
     engine = Recommender(dataset, args.as_of or (DEMO_DATE if dataset.demo else date.today()))
-    with ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(engine, args.examples)) as server:
+    with ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(engine, args.examples, reports)) as server:
         print(f"http://127.0.0.1:{server.server_port}", flush=True)
         try:
             server.serve_forever()

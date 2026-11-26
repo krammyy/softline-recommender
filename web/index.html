@@ -14,37 +14,81 @@
       <p id="data-mode" class="data-mode" hidden></p>
       <h1>Рекомендации к заказу</h1>
     </header>
-    <form id="controls" class="controls">
-      <label id="scenario-field" hidden>
-        Сценарий
-        <select id="scenario"></select>
-      </label>
-      <label id="customer-field" hidden>
-        ID клиента
-        <input id="customer" type="text" autocomplete="off" placeholder="Обезличенный ID">
-      </label>
-      <label>
-        Источник рекомендаций
-        <select id="mode">
-          <option value="hybrid">История и связи из каталога</option>
-          <option value="history">Только история покупок</option>
-          <option value="popular">Популярное в сегменте</option>
-        </select>
-      </label>
-      <button id="submit" type="submit" disabled>Показать</button>
-    </form>
-    <p id="status" class="status" role="status">Подключаемся к локальному серверу…</p>
-    <div id="results" hidden>
-      <section class="context" aria-labelledby="context-title">
-        <h2 id="context-title">Последний заказ</h2>
-        <p id="context-meta"></p>
-        <ul id="anchors" class="anchors"></ul>
-      </section>
-      <section aria-labelledby="result-title">
-        <h2 id="result-title">Что предложить клиенту</h2>
-        <div id="cards" class="cards"></div>
-      </section>
-    </div>
+    <nav class="section-nav" aria-label="Разделы прототипа">
+      <a href="#recommendations">Рекомендации</a>
+      <a href="#backtest">Бэктест</a>
+      <a href="#catalog">Каталог</a>
+    </nav>
+    <section id="recommendations" aria-label="Рекомендации">
+      <form id="controls" class="controls">
+        <label id="scenario-field" hidden>
+          Сценарий
+          <select id="scenario"></select>
+        </label>
+        <label id="customer-field" hidden>
+          ID клиента
+          <input id="customer" type="text" autocomplete="off" placeholder="Обезличенный ID">
+        </label>
+        <label>
+          Источник рекомендаций
+          <select id="mode">
+            <option value="hybrid">История и связи из каталога</option>
+            <option value="history">Только история покупок</option>
+            <option value="popular">Популярное в сегменте</option>
+          </select>
+        </label>
+        <button id="submit" type="submit" disabled>Показать</button>
+      </form>
+      <p id="status" class="status" role="status">Подключаемся к локальному серверу…</p>
+      <div id="results" hidden>
+        <section class="context" aria-labelledby="context-title">
+          <h2 id="context-title">Последний заказ</h2>
+          <p id="context-meta"></p>
+          <ul id="anchors" class="anchors"></ul>
+        </section>
+        <section aria-labelledby="result-title">
+          <h2 id="result-title">Что предложить клиенту</h2>
+          <div id="cards" class="cards"></div>
+        </section>
+      </div>
+    </section>
+    <section id="backtest" class="report" aria-labelledby="backtest-title">
+      <div class="report-heading">
+        <h2 id="backtest-title">Бэктест</h2>
+        <a id="backtest-json" href="/api/backtest" hidden>Отчёт JSON</a>
+      </div>
+      <p id="backtest-status" class="status" role="status">Загружаем результаты…</p>
+      <div id="backtest-content" hidden>
+        <p id="backtest-period" class="muted"></p>
+        <label class="report-control">Группа <select id="backtest-cohort"></select></label>
+        <p id="backtest-count" class="muted" aria-live="polite"></p>
+        <div class="table-scroll" role="region" aria-label="Метрики моделей" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Модель</th>
+                <th scope="col">Precision@3</th>
+                <th scope="col">Хотя бы 1 из 3</th>
+                <th scope="col">Все 3</th>
+              </tr>
+            </thead>
+            <tbody id="backtest-models"></tbody>
+          </table>
+        </div>
+        <p class="muted metric-note">Две последние колонки показывают долю клиентов с выдачей (Fill Rate).</p>
+      </div>
+    </section>
+    <section id="catalog" class="report" aria-labelledby="catalog-title">
+      <div class="report-heading">
+        <h2 id="catalog-title">Сверка с каталогом</h2>
+        <a id="catalog-json" href="/api/catalog" hidden>Сводка JSON</a>
+      </div>
+      <p id="catalog-status" class="status" role="status">Загружаем сводку…</p>
+      <div id="catalog-content" hidden>
+        <p id="catalog-date" class="muted"></p>
+        <dl id="catalog-metrics" class="catalog-metrics"></dl>
+      </div>
+    </section>
   </main>
 </body>
 </html>

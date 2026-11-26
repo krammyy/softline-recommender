@@ -17,7 +17,7 @@ python recommender.py demo-b2c --mode hybrid
 python backtest.py
 ```
 
-API возвращает JSON. `GET /health` сообщает режим работы и дату среза. `GET /api/recommendations?customer=demo-b2b&mode=hybrid` возвращает до трёх товаров и причины.
+API возвращает JSON. `GET /health` сообщает режим работы и дату среза. `GET /api/recommendations?customer=demo-b2b&mode=hybrid` возвращает до трёх товаров и причины. `GET /api/backtest` и `GET /api/catalog` отдают загруженный отчёт бэктеста и агрегированную сводку по каталогу.
 
 ## Ранжирование и бэктест
 
@@ -36,8 +36,8 @@ API возвращает JSON. `GET /health` сообщает режим раб�
 ```powershell
 python -m pip install -r requirements-import.txt
 python import_sales.py 'data/softline-v3.xlsx'
-python backtest.py --data data/dataset.json --softline-protocol
-python server.py --data data/dataset.json --port 8766 --examples
+python backtest.py --data data/dataset.json --softline-protocol |
+    Set-Content -Encoding utf8 -LiteralPath 'data/backtest-softline-v3.json'
 ```
 
 `--softline-protocol` использует обучение по неделю 31 августа 2026 года включительно. В группу A входят клиенты с историей и хотя бы одним новым для них товаром с недели 7 сентября до конца выгрузки. В группе B у клиента один уникальный товар в обучении. Популярность считается по всем учебным корзинам, совместные покупки — по товарам из всей истории клиента. Равные оценки сортируются по `item_id`. Это может дать иной Precision@3, чем в таблице организаторов, если порядок товаров с равными баллами отличается. Fill Rate здесь показывает долю клиентов с выдачей, а для рабочего блока ЛК он рассчитан по визитам.
@@ -50,6 +50,15 @@ python server.py --data data/dataset.json --port 8766 --examples
 curl.exe --fail --output data/softline-catalog.yml.gz https://store.softline.ru/feeds/Mindbox.yml.gz
 python catalog_feed.py data/softline-catalog.yml.gz
 ```
+
+Запустите сервер с подготовленными отчётами:
+
+```powershell
+python server.py --data data/dataset.json --port 8766 --examples `
+    --backtest-report data/backtest-softline-v3.json --catalog-report data/catalog-matches.json
+```
+
+На [веб-странице](http://127.0.0.1:8766/) есть разделы «Рекомендации», «Бэктест» и «Каталог». В бэктесте можно переключать группы, а в обоих отчётах открыть JSON через HTTP. Чтобы загрузить пересчитанные отчёты, перезапустите сервер с теми же параметрами.
 
 ## Формат данных прототипа
 

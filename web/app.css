@@ -19,7 +19,7 @@ main { max-width: 1072px; margin: auto; padding: 52px 32px 64px; }
 h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -.055em; line-height: 1.1; }
 h2 { font-size: 1.2rem; margin: 0 0 14px; letter-spacing: -.018em; }
 h3 { font-size: 1rem; margin: 0 0 10px; }
-.controls, .context, .card {
+.controls, .context, .card, .report {
   background: var(--paper);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -48,9 +48,27 @@ summary { color: var(--accent); font-weight: 650; cursor: pointer; font-size: .8
 .reason p { color: var(--muted); font-size: .88rem; margin: 7px 0 0; }
 .reason a { display: inline-block; margin-top: 7px; color: var(--accent); font-size: .88rem; }
 .empty { color: var(--muted); }
+.section-nav { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 20px; }
+.section-nav a, .report-heading a { color: var(--accent); font-weight: 650; text-underline-offset: 3px; }
+.report { padding: 20px; margin-top: 24px; scroll-margin-top: 16px; }
+.report-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.report-heading h2 { margin: 0; }
+.report-heading a, .muted, .report-control { font-size: .88rem; }
+.muted { color: var(--muted); }
+.report-control { display: grid; gap: 6px; max-width: 290px; font-weight: 650; }
+.table-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+thead th { background: var(--tint); }
+td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.metric-note { margin: 12px 0 0; }
+.catalog-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin: 16px 0 0; }
+.catalog-metrics div { padding: 12px; background: #f0f3f0; border-radius: 8px; }
+.catalog-metrics dt { font-size: .86rem; color: var(--muted); }
+.catalog-metrics dd { margin: 2px 0 0; font-size: 1.25rem; font-weight: 650; }
 
 @media (max-width: 640px) {
   main { padding: 28px 16px 42px; }
   .controls { display: grid; gap: 12px; }
-  .card, .context { padding: 15px; }
+  .card, .context, .report { padding: 15px; }
 }
