@@ -65,8 +65,12 @@ function render(payload) {
 
 async function loadRecommendations() {
   const id = scenario.value || customer.value.trim();
-  if (!id) return;
   currentRequest?.abort();
+  if (!id) {
+    results.hidden = true;
+    status.textContent = "";
+    return;
+  }
   const request = new AbortController();
   currentRequest = request;
   status.textContent = "Собираем рекомендации…";
@@ -85,21 +89,34 @@ form.addEventListener("submit", event => {
   event.preventDefault();
   loadRecommendations();
 });
-scenario.addEventListener("change", loadRecommendations);
+function updateCustomerField() {
+  document.getElementById("customer-field").hidden = Boolean(scenario.value);
+  customer.required = !scenario.value;
+}
+
+scenario.addEventListener("change", () => {
+  updateCustomerField();
+  if (!scenario.value) customer.focus();
+  loadRecommendations();
+});
 mode.addEventListener("change", loadRecommendations);
 
 async function initialize() {
   try {
     const config = await getJSON("/api/config");
-    if (config.demo) {
-      const notice = document.getElementById("data-mode");
-      notice.textContent = "Демонстрационные данные";
-      notice.hidden = false;
+    const notice = document.getElementById("data-mode");
+    notice.textContent = config.demo ? "Демонстрационные данные" : "Обезличенная история продаж";
+    notice.hidden = false;
+    if (config.has_catalog_links === false) {
+      const hybrid = mode.querySelector('[value="hybrid"]');
+      hybrid.hidden = true;
+      hybrid.disabled = true;
+      mode.value = "history";
     }
     for (const item of config.scenarios) scenario.add(new Option(item.label, item.id));
+    if (!config.demo && scenario.options.length) scenario.add(new Option("Ввести ID клиента", ""));
     document.getElementById("scenario-field").hidden = !scenario.options.length;
-    document.getElementById("customer-field").hidden = Boolean(scenario.options.length);
-    customer.required = !scenario.options.length;
+    updateCustomerField();
     document.getElementById("submit").disabled = false;
     status.textContent = "";
     if (scenario.value) await loadRecommendations();

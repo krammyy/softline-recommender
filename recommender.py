@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import date
 from itertools import permutations
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from urllib.parse import urlsplit
 
 
@@ -61,6 +62,20 @@ class Dataset:
     products: dict[str, Product]
     orders: list[Order]
     links: list[CatalogLink]
+
+
+def write_json(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = None
+    try:
+        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
+            temp = Path(stream.name)
+            json.dump(payload, stream, ensure_ascii=False)
+            stream.write("\n")
+        temp.replace(path)
+    finally:
+        if temp is not None:
+            temp.unlink(missing_ok=True)
 
 
 def load_dataset(path: Path) -> Dataset:

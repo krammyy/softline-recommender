@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from recommender import DEMO_DATE, DEMO_FILE, MODES, Recommender, load_dataset
+from recommender import DEMO_DATE, DEMO_FILE, MODES, SEGMENTS, Recommender, load_dataset
 
 
 WEB_ROOT = Path(__file__).with_name("web")
@@ -19,7 +19,29 @@ ASSETS = {
 DEMO_CUSTOMERS = {"demo-b2b": "B2B · Первый заказ", "demo-b2c": "B2C · Первый заказ"}
 
 
-def make_handler(engine: Recommender) -> type[BaseHTTPRequestHandler]:
+def example_scenarios(engine: Recommender, show_examples: bool) -> list[dict]:
+    if engine.dataset.demo:
+        return [
+            {"id": customer, "label": label}
+            for customer, label in DEMO_CUSTOMERS.items() if customer in engine.orders
+        ]
+    if not show_examples:
+        return []
+
+    examples = []
+    for segment in SEGMENTS:
+        for customer, orders in engine.orders.items():
+            if orders[0].segment != segment or len({item for order in orders for item in order.items}) != 1:
+                continue
+            if len(engine.recommend(customer)["recommendations"]) == 3:
+                examples.append({"id": customer, "label": f"{segment} · Один товар в истории"})
+                break
+    return examples
+
+
+def make_handler(engine: Recommender, show_examples: bool = False) -> type[BaseHTTPRequestHandler]:
+    scenarios = example_scenarios(engine, show_examples)
+
     class Handler(BaseHTTPRequestHandler):
         def send_body(self, status: int, body: bytes, mime: str) -> None:
             self.send_response(status)
@@ -50,13 +72,10 @@ def make_handler(engine: Recommender) -> type[BaseHTTPRequestHandler]:
             elif request.path == "/health":
                 self.send_json(200, {"status": "ok", "demo": engine.dataset.demo, "as_of": engine.at.isoformat()})
             elif request.path == "/api/config":
-                scenarios = []
-                if engine.dataset.demo:
-                    scenarios = [
-                        {"id": customer, "label": label}
-                        for customer, label in DEMO_CUSTOMERS.items() if customer in engine.orders
-                    ]
-                self.send_json(200, {"demo": engine.dataset.demo, "scenarios": scenarios})
+                self.send_json(200, {
+                    "demo": engine.dataset.demo, "scenarios": scenarios,
+                    "has_catalog_links": bool(engine.catalog_edges),
+                })
             elif request.path == "/api/recommendations":
                 query = parse_qs(request.query)
                 customer = query.get("customer", [""])[0].strip()
@@ -85,10 +104,11 @@ if __name__ == "__main__":
     parser.add_argument("--data", type=Path, default=DEMO_FILE)
     parser.add_argument("--as-of", type=date.fromisoformat)
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--examples", action="store_true", help="Show local example customers from the real dataset.")
     args = parser.parse_args()
     dataset = load_dataset(args.data)
     engine = Recommender(dataset, args.as_of or (DEMO_DATE if dataset.demo else date.today()))
-    with ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(engine)) as server:
+    with ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(engine, args.examples)) as server:
         print(f"http://127.0.0.1:{server.server_port}", flush=True)
         try:
             server.serve_forever()
