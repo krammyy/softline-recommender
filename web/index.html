@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Рекомендации к заказу</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <p id="data-mode" class="data-mode" hidden></p>
+      <h1>Рекомендации к заказу</h1>
+    </header>
+    <form id="controls" class="controls">
+      <label id="scenario-field" hidden>
+        Сценарий
+        <select id="scenario"></select>
+      </label>
+      <label id="customer-field" hidden>
+        ID клиента
+        <input id="customer" type="text" autocomplete="off" placeholder="Обезличенный ID">
+      </label>
+      <label>
+        Источник рекомендаций
+        <select id="mode">
+          <option value="hybrid">История и связи из каталога</option>
+          <option value="history">Только история покупок</option>
+          <option value="popular">Популярное в сегменте</option>
+        </select>
+      </label>
+      <button id="submit" type="submit" disabled>Показать</button>
+    </form>
+    <p id="status" class="status" role="status">Подключаемся к локальному серверу…</p>
+    <div id="results" hidden>
+      <section class="context" aria-labelledby="context-title">
+        <h2 id="context-title">Последний заказ</h2>
+        <p id="context-meta"></p>
+        <ul id="anchors" class="anchors"></ul>
+      </section>
+      <section aria-labelledby="result-title">
+        <h2 id="result-title">Что предложить клиенту</h2>
+        <div id="cards" class="cards"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

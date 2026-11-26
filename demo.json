@@ -1,0 +1,45 @@
+{
+  "demo": true,
+  "observed_through": "2026-04-01",
+  "products": [
+    {"id":"office-suite", "name":"Офисный пакет Team", "family":"office-suite", "available_from":"2025-01-01"},
+    {"id":"workspace-server", "name":"Workspace Server", "family":"workspace-server", "available_from":"2025-01-01"},
+    {"id":"workspace-server-v2", "name":"Workspace Server Plus", "family":"workspace-server", "available_from":"2025-01-01"},
+    {"id":"workspace-support", "name":"Поддержка Workspace на год", "family":"workspace-support", "available_from":"2025-01-01"},
+    {"id":"workspace-backup", "name":"Резервное копирование Workspace", "family":"workspace-backup", "available_from":"2025-01-01"},
+    {"id":"workspace-training", "name":"Обучение администратора Workspace", "family":"workspace-training", "available_from":"2025-01-01"},
+    {"id":"home-laptop", "name":"Ноутбук Vector 14", "family":"vector-laptops", "available_from":"2025-01-01"},
+    {"id":"home-laptop-plus", "name":"Ноутбук Vector 14 Plus", "family":"vector-laptops", "available_from":"2025-01-01"},
+    {"id":"travel-laptop", "name":"Ноутбук Travel 13", "family":"travel-laptop", "available_from":"2025-01-01"},
+    {"id":"vector-dock", "name":"Док-станция Vector USB-C", "family":"docks", "available_from":"2025-01-01"},
+    {"id":"vector-sleeve", "name":"Чехол для ноутбука 14″", "family":"sleeves", "available_from":"2025-01-01"},
+    {"id":"vector-charger", "name":"Зарядное устройство USB-C PD 65 Вт", "family":"chargers", "available_from":"2025-01-01"},
+    {"id":"travel-mouse", "name":"Беспроводная мышь Travel", "family":"mice", "available_from":"2025-01-01"}
+  ],
+  "orders": [
+    {"id":"A01", "customer":"demo-b2b", "segment":"B2B", "date":"2026-02-20", "items":["workspace-server"]},
+    {"id":"A02", "customer":"demo-b2b", "segment":"B2B", "date":"2026-03-10", "items":["workspace-support","workspace-backup"]},
+    {"id":"A03", "customer":"company-02", "segment":"B2B", "date":"2026-01-15", "items":["office-suite"]},
+    {"id":"A04", "customer":"company-02", "segment":"B2B", "date":"2026-01-24", "items":["workspace-support"]},
+    {"id":"A05", "customer":"company-03", "segment":"B2B", "date":"2026-01-16", "items":["office-suite"]},
+    {"id":"A06", "customer":"company-03", "segment":"B2B", "date":"2026-02-12", "items":["workspace-support"]},
+    {"id":"A07", "customer":"company-04", "segment":"B2B", "date":"2026-02-27", "items":["office-suite"]},
+    {"id":"A08", "customer":"company-04", "segment":"B2B", "date":"2026-03-08", "items":["workspace-support"]},
+    {"id":"B01", "customer":"demo-b2c", "segment":"B2C", "date":"2026-02-22", "items":["home-laptop"]},
+    {"id":"B02", "customer":"demo-b2c", "segment":"B2C", "date":"2026-03-12", "items":["vector-dock"]},
+    {"id":"B03", "customer":"person-02", "segment":"B2C", "date":"2026-01-17", "items":["travel-laptop","travel-mouse"]},
+    {"id":"B04", "customer":"person-03", "segment":"B2C", "date":"2026-02-13", "items":["travel-laptop","travel-mouse"]},
+    {"id":"B05", "customer":"person-04", "segment":"B2C", "date":"2026-02-24", "items":["travel-laptop"]},
+    {"id":"B06", "customer":"person-04", "segment":"B2C", "date":"2026-03-15", "items":["travel-mouse"]}
+  ],
+  "links": [
+    {"source":"workspace-server", "target":"workspace-support", "kind":"service", "known_from":"2025-01-01", "evidence":"Демо-спецификация. Поддержка действует для лицензии Workspace Server."},
+    {"source":"workspace-server", "target":"workspace-backup", "kind":"complement", "known_from":"2025-01-01", "evidence":"Демо-спецификация. Модуль создаёт резервные копии данных Workspace Server."},
+    {"source":"workspace-server", "target":"workspace-training", "kind":"service", "known_from":"2025-01-01", "evidence":"Демо-спецификация. Курс рассчитан на администраторов Workspace Server."},
+    {"source":"workspace-server", "target":"workspace-server-v2", "kind":"complement", "known_from":"2025-01-01", "evidence":"Тест фильтра. Тот же класс товара, должен быть исключён из рекомендаций."},
+    {"source":"home-laptop", "target":"vector-dock", "kind":"accessory", "known_from":"2025-01-01", "evidence":"Демо-спецификация. Ноутбук и док-станция поддерживают USB-C DisplayPort Alt Mode."},
+    {"source":"home-laptop", "target":"vector-sleeve", "kind":"accessory", "known_from":"2025-01-01", "evidence":"Демо-спецификация. Размер чехла подходит для корпуса Vector 14."},
+    {"source":"home-laptop", "target":"vector-charger", "kind":"accessory", "known_from":"2025-01-01", "evidence":"Демо-спецификация. Ноутбук принимает питание USB-C PD мощностью 65 Вт."},
+    {"source":"home-laptop", "target":"home-laptop-plus", "kind":"complement", "known_from":"2025-01-01", "evidence":"Тест фильтра. Модель из того же семейства, должна быть исключена из рекомендаций."}
+  ]
+}
